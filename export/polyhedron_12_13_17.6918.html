@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harmonic Solid (12, 13, 17.6918)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a0f; overflow: hidden; font-family: 'Courier New', monospace; }
+  canvas { display: block; }
+  #info {
+    position: absolute;
+    top: 16px; left: 16px;
+    background: rgba(10,10,20,0.88);
+    border: 1px solid rgba(100,160,255,0.3);
+    border-radius: 8px;
+    padding: 14px 18px;
+    color: #a0c4ff;
+    font-size: 13px;
+    line-height: 1.75;
+    pointer-events: none;
+    min-width: 230px;
+  }
+  #info h2 { color: #e0ecff; font-size: 14px; margin-bottom: 8px; letter-spacing: 1px; }
+  .label { color: #6699cc; }
+  .val   { color: #ddeeff; }
+  #hint {
+    position: absolute;
+    bottom: 14px; right: 16px;
+    color: rgba(100,140,200,0.45);
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+<div id="info">
+  <h2>HARMONIC SOLID</h2>
+  <span class="label">triangle: </span><span class="val">(12, 13, 17.6918)</span><br>
+  <span class="label">factors:  </span><span class="val">(5.69181, 29.6918)</span><br>
+  <span class="label">V:        </span><span class="val">55.6918</span><br>
+  <span class="label">E:        </span><span class="val">107.384</span><br>
+  <span class="label">F:        </span><span class="val">53.6918</span><br>
+  <span class="label">face_type:</span><span class="val"> 4</span><br>
+  <span class="label">theta:    </span><span class="val">42.7094&deg;</span><br>
+  <span class="label">ratio:    </span><span class="val">1.360908</span><br>
+  <span class="label">CF:       </span><span class="val">[1 2 1 3 2 1]</span><br>
+  <span class="label">euler:    </span><span class="val">2</span><br>
+  <span class="label">curvature:</span><span class="val"> N/A</span>
+</div>
+<div id="hint">drag to rotate &middot; scroll to zoom &middot; right-drag to pan</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://esm.sh/three@0.160.0",
+    "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const rawVerts = [[0.00000000,1.00000000,0.00000000],[-0.19703755,0.96363636,-0.18050253],[0.03273102,0.92727273,0.37295304],[0.27634178,0.89090909,-0.36043892],[-0.51143715,0.85454545,0.09046603],[0.48512519,0.81818182,0.30859693],[-0.16186497,0.78181818,-0.60212961],[-0.30722056,0.74545455,0.59153449],[0.66233148,0.70909091,-0.24188239],[-0.68391454,0.67272727,-0.28230998],[0.32695023,0.63636364,0.69867365],[0.23942709,0.60000000,-0.76333130],[-0.71468439,0.56363636,0.41417421],[0.82987760,0.52727273,0.18244626],[-0.50105897,0.49090909,-0.71270483],[-0.11446750,0.45454545,0.88333777],[0.69457912,0.41818182,-0.58539202],[-0.92344821,0.38181818,-0.03818748],[0.66519067,0.34545455,0.66195357],[-0.04392957,0.30909091,-0.95001737],[-0.61642075,0.27272727,0.73867807],[0.96298713,0.23636364,-0.12956856],[-0.80427363,0.20000000,-0.55959264],[0.21652292,0.16363636,0.96246609],[0.49313768,0.12727273,-0.86059101],[-0.94874786,0.09090909,0.30267644],[0.90643969,0.05454545,0.41879813],[-0.38599727,0.01818182,-0.92232073],[-0.33839633,-0.01818182,0.94082801],[0.88387165,-0.05454545,-0.46453817],[-0.96296597,-0.09090909,-0.25383474],[0.53643952,-0.12727273,0.83428670],[0.16709310,-0.16363636,-0.97226696],[-0.77464934,-0.20000000,0.59993199],[0.96834709,-0.23636364,0.08022558],[-0.65333639,-0.27272727,-0.70623749],[0.00463940,-0.30909091,0.95102118],[0.63052088,-0.34545455,-0.69505725],[-0.92029346,-0.38181818,0.08529259],[0.72356540,-0.41818182,0.54916034],[-0.15942489,-0.45454545,-0.87634019],[-0.46401175,-0.49090909,0.73736108],[0.81947850,-0.52727273,-0.22458508],[-0.73490138,-0.56363636,-0.37713925],[0.27809345,-0.60000000,0.75010935],[0.29084664,-0.63636364,-0.71445753],[-0.66860642,-0.67272727,0.31686506],[0.67381887,-0.70909091,0.20774556],[-0.33702585,-0.74545455,-0.57507486],[-0.13090667,-0.78181818,0.60960953],[0.46873410,-0.81818182,-0.33296675],[-0.51538948,-0.85454545,-0.06423200],[0.29438670,-0.89090909,0.34585758],[0.01364385,-0.92727273,-0.37413785],[-0.18756331,-0.96363636,0.19032856],[0.00000000,-1.00000000,-0.00000000]];
+
+// Renderer
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Scene & camera
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0a0f);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 3.5);
+
+// Controls
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 1.5;
+controls.maxDistance = 12;
+
+// Lights
+scene.add(new THREE.AmbientLight(0x334466, 1.5));
+const dir1 = new THREE.DirectionalLight(0x88aaff, 2.5);
+dir1.position.set(3, 4, 3);
+scene.add(dir1);
+const dir2 = new THREE.DirectionalLight(0xffeedd, 1.2);
+dir2.position.set(-3, -2, -2);
+scene.add(dir2);
+
+// Build convex hull from Fibonacci sphere vertices
+const points = rawVerts.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+const geo = new ConvexGeometry(points);
+
+// Semi-transparent solid faces
+const faceMat = new THREE.MeshPhongMaterial({
+  color: 0x3366cc,
+  emissive: 0x112244,
+  specular: 0x88aaff,
+  shininess: 60,
+  transparent: true,
+  opacity: 0.72,
+  side: THREE.DoubleSide,
+});
+const mesh = new THREE.Mesh(geo, faceMat);
+scene.add(mesh);
+
+// Wireframe overlay
+const wireMat = new THREE.MeshBasicMaterial({
+  color: 0x88ccff,
+  wireframe: true,
+  transparent: true,
+  opacity: 0.35,
+});
+scene.add(new THREE.Mesh(geo, wireMat));
+
+// Vertex dots
+const dotGeo = new THREE.BufferGeometry().setFromPoints(points);
+scene.add(new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: 0xaaddff, size: 0.04 })));
+
+// Slow auto-rotate until the user interacts
+let autoRotate = true;
+controls.addEventListener('start', () => { autoRotate = false; });
+
+(function animate() {
+  requestAnimationFrame(animate);
+  if (autoRotate) mesh.rotation.y += 0.004;
+  controls.update();
+  renderer.render(scene, camera);
+})();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

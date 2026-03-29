@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harmonic Solid (3, 4, 5)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a0f; overflow: hidden; font-family: 'Courier New', monospace; }
+  canvas { display: block; }
+  #info {
+    position: absolute;
+    top: 16px; left: 16px;
+    background: rgba(10,10,20,0.88);
+    border: 1px solid rgba(100,160,255,0.3);
+    border-radius: 8px;
+    padding: 14px 18px;
+    color: #a0c4ff;
+    font-size: 13px;
+    line-height: 1.75;
+    pointer-events: none;
+    min-width: 230px;
+  }
+  #info h2 { color: #e0ecff; font-size: 14px; margin-bottom: 8px; letter-spacing: 1px; }
+  .label { color: #6699cc; }
+  .val   { color: #ddeeff; }
+  #hint {
+    position: absolute;
+    bottom: 14px; right: 16px;
+    color: rgba(100,140,200,0.45);
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+<div id="info">
+  <h2>HARMONIC SOLID</h2>
+  <span class="label">triangle: </span><span class="val">(3, 4, 5)</span><br>
+  <span class="label">factors:  </span><span class="val">(2, 8)</span><br>
+  <span class="label">V:        </span><span class="val">16</span><br>
+  <span class="label">E:        </span><span class="val">42</span><br>
+  <span class="label">F:        </span><span class="val">28</span><br>
+  <span class="label">face_type:</span><span class="val"> 3</span><br>
+  <span class="label">theta:    </span><span class="val">36.8699&deg;</span><br>
+  <span class="label">ratio:    </span><span class="val">1.250000</span><br>
+  <span class="label">CF:       </span><span class="val">[1 4]</span><br>
+  <span class="label">euler:    </span><span class="val">2</span><br>
+  <span class="label">curvature:</span><span class="val"> positive</span>
+</div>
+<div id="hint">drag to rotate &middot; scroll to zoom &middot; right-drag to pan</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://esm.sh/three@0.160.0",
+    "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const rawVerts = [[0.00000000,1.00000000,0.00000000],[-0.36786423,0.86666667,-0.33699377],[0.05943806,0.73333333,0.67726608],[0.48675109,0.60000000,-0.63488060],[-0.87091338,0.46666667,0.15405231],[0.79550012,0.33333333,0.50603206],[-0.25435923,0.20000000,-0.94620367],[-0.45988165,0.06666667,0.88547413],[0.93723159,-0.06666667,-0.34227547],[-0.90566998,-0.20000000,-0.37384740],[0.39960584,-0.33333333,0.85393446],[0.26469661,-0.46666667,-0.84389450],[-0.69216897,-0.60000000,0.40112606],[0.66401184,-0.73333333,0.14598114],[-0.28692497,-0.86666667,-0.40812124],[-0.00000000,-1.00000000,0.00000000]];
+
+// Renderer
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Scene & camera
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0a0f);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 3.5);
+
+// Controls
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 1.5;
+controls.maxDistance = 12;
+
+// Lights
+scene.add(new THREE.AmbientLight(0x334466, 1.5));
+const dir1 = new THREE.DirectionalLight(0x88aaff, 2.5);
+dir1.position.set(3, 4, 3);
+scene.add(dir1);
+const dir2 = new THREE.DirectionalLight(0xffeedd, 1.2);
+dir2.position.set(-3, -2, -2);
+scene.add(dir2);
+
+// Build convex hull from Fibonacci sphere vertices
+const points = rawVerts.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+const geo = new ConvexGeometry(points);
+
+// Semi-transparent solid faces
+const faceMat = new THREE.MeshPhongMaterial({
+  color: 0x3366cc,
+  emissive: 0x112244,
+  specular: 0x88aaff,
+  shininess: 60,
+  transparent: true,
+  opacity: 0.72,
+  side: THREE.DoubleSide,
+});
+const mesh = new THREE.Mesh(geo, faceMat);
+scene.add(mesh);
+
+// Wireframe overlay
+const wireMat = new THREE.MeshBasicMaterial({
+  color: 0x88ccff,
+  wireframe: true,
+  transparent: true,
+  opacity: 0.35,
+});
+scene.add(new THREE.Mesh(geo, wireMat));
+
+// Vertex dots
+const dotGeo = new THREE.BufferGeometry().setFromPoints(points);
+scene.add(new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: 0xaaddff, size: 0.04 })));
+
+// Slow auto-rotate until the user interacts
+let autoRotate = true;
+controls.addEventListener('start', () => { autoRotate = false; });
+
+(function animate() {
+  requestAnimationFrame(animate);
+  if (autoRotate) mesh.rotation.y += 0.004;
+  controls.update();
+  renderer.render(scene, camera);
+})();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
